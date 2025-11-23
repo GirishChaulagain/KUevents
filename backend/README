@@ -5,7 +5,7 @@
     command: python -m venv .venv
 
 2. Install the required packages inside the virtual environment. 
-    command: pip install -r requirement.txt
+    command: pip install -r requirements.txt
 
 3. Then you can start devloping by creating your respective branch.
     Note: Try to make sure Your branch shows the feature that you are working on 

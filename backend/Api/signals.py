@@ -4,14 +4,15 @@ from .models import Event, Subscriber
 from django.core.mail import send_mail
 from django.conf import settings
 
+
 @receiver(post_save, sender=Event)
 def send_event_notification(sender, instance, created, **kwargs):
     if created:
         print(f"Event Created: {instance.name}")
-        
+
         # Get subscribers for the club hosting the event
         subscribers = Subscriber.objects.filter(clubs=instance.host)
-        
+
         # Prepare email content
         subject = f"New Event: {instance.name}"
         message = f'''
@@ -22,10 +23,10 @@ def send_event_notification(sender, instance, created, **kwargs):
             Registration Link: {instance.registration_link}
             Image: {instance.image}
         '''
-        
+
         # Collect recipient email addresses
         recipient_list = [sub.email for sub in subscribers]
-        
+
         # Send email to all subscribers
         if recipient_list:  # Ensure there are subscribers to email
             send_mail(

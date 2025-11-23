@@ -1,18 +1,17 @@
-from rest_framework.views import APIView 
+from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from django.conf import settings
-from django.shortcuts import get_object_or_404 , render , redirect
-from .models import Clubs, Subscriber, Event 
-from .serializers import UserSerializer, ClubsSerializer, SubscriberSerializer, EventSerializer 
+from django.shortcuts import get_object_or_404, render, redirect
+from .models import Clubs, Subscriber, Event
+from .serializers import UserSerializer, ClubsSerializer, SubscriberSerializer, EventSerializer
 from django.contrib.auth import get_user_model
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 from .forms import EventForm
 from django.contrib import messages
 from rest_framework_simplejwt.tokens import AccessToken
 from rest_framework_simplejwt.exceptions import InvalidToken, TokenError
-from django.conf import settings
 
 import logging
 
@@ -32,7 +31,7 @@ class ClubsView(APIView):
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
     def get(self, request):
-        clubs = Clubs.objects.all()  
+        clubs = Clubs.objects.all()
         serializer = ClubsSerializer(clubs, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
 
@@ -54,8 +53,8 @@ class SubscribeView(APIView):
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
-class EventList(APIView):  
-    permission_classes = [AllowAny]  
+class EventList(APIView):
+    permission_classes = [AllowAny]
 
     def get(self, request, id=None):
         if id:
@@ -69,7 +68,7 @@ class EventList(APIView):
 
 
 class EventDetail(APIView):
-    permission_classes = [AllowAny]  
+    permission_classes = [AllowAny]
 
     def get_object(self, pk):
         try:
@@ -88,8 +87,9 @@ class EventDetail(APIView):
         return Response(serializer.data)
 
 
-class AuthCheckView(APIView): #check authentication
-    permission_classes=[AllowAny]
+class AuthCheckView(APIView):  # check authentication
+    permission_classes = [AllowAny]
+
     def get(self, request):
         if request.user.is_authenticated:
             return Response({
@@ -99,7 +99,7 @@ class AuthCheckView(APIView): #check authentication
                     'is_staff': request.user.is_staff
                 }
             })
-        
+
         access_token = request.COOKIES.get('access_token')
         if access_token:
             try:
@@ -114,7 +114,7 @@ class AuthCheckView(APIView): #check authentication
                 })
             except (InvalidToken, TokenError, User.DoesNotExist):
                 pass
-        
+
         return Response({'authenticated': False}, status=401)
 
 
@@ -220,7 +220,7 @@ class TokenRefreshView(TokenRefreshView):
                 samesite="None",
                 path="/",
             )
-            del response.data["access"]  
+            del response.data["access"]
 
         return response
 
@@ -248,12 +248,12 @@ def event_list(request):
     # Checking if the user is authenticated
     if not request.user.is_authenticated:
         print("User is not authenticated.")
-        return render(request, 'api/event_list.html', {'events': []}) 
+        return render(request, 'api/event_list.html', {'events': []})
 
     # Check if the user is an admin and has a club assigned
     if request.user.user_type != 'ADMIN' or request.user.club is None:
         print(f"User {request.user.username} is not an admin or has no club assigned.")
-        return render(request, 'api/event_list.html', {'events': []})  
+        return render(request, 'api/event_list.html', {'events': []})
 
     # Fetch events for the user's club
     events = Event.objects.filter(host=request.user.club)
@@ -264,6 +264,7 @@ def event_list(request):
 
     return render(request, 'api/event_list.html', {'events': events})
 
+
 def edit_event(request, event_id):
     event = get_object_or_404(Event, id=event_id)
     if request.method == "POST":
@@ -273,7 +274,8 @@ def edit_event(request, event_id):
             return redirect('event_list')
     else:
         form = EventForm(instance=event)
-    return render(request, 'edit_event.html', {'form': form , "event" :event})
+    return render(request, 'edit_event.html', {'form': form, "event": event})
+
 
 def delete_event(request, event_id):
     event = get_object_or_404(Event, id=event_id)
@@ -281,4 +283,3 @@ def delete_event(request, event_id):
         event.delete()
         return redirect('event_list')
     return render(request, 'delete_event.html', {'event': event})
-

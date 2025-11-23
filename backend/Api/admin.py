@@ -2,19 +2,20 @@ from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 from .models import Clubs, Subscriber, Event, User
 
+
 class CustomUserAdmin(UserAdmin):
     list_display = ('username', 'email', 'user_type', 'club', 'is_staff', 'is_active')
     list_filter = ('user_type', 'club', 'is_staff', 'is_active')
     search_fields = ('username', 'email', 'club__club_name')
     ordering = ('username',)
-    
+
     fieldsets = (
         (None, {'fields': ('username', 'password')}),
         ('Personal info', {'fields': ('email', 'first_name', 'last_name')}),
         ('Permissions', {'fields': ('is_active', 'is_staff', 'is_superuser', 'groups', 'user_permissions')}),
         ('Club Information', {'fields': ('user_type', 'club')}),
     )
-    
+
     add_fieldsets = (
         (None, {
             'classes': ('wide',),
@@ -22,13 +23,15 @@ class CustomUserAdmin(UserAdmin):
         }),
     )
 
+
 class ClubsAdmin(admin.ModelAdmin):
     list_display = ('club_name', 'get_admin_count', 'description')
     search_fields = ('club_name',)
-    
+
     def get_admin_count(self, obj):
         return obj.admins.filter(user_type='ADMIN').count()
     get_admin_count.short_description = 'Number of Admins'
+
 
 @admin.register(Subscriber)
 class SubscriberAdmin(admin.ModelAdmin):
@@ -36,12 +39,13 @@ class SubscriberAdmin(admin.ModelAdmin):
     search_fields = ('email',)
     filter_horizontal = ('clubs',)
 
+
 class EventAdmin(admin.ModelAdmin):
     list_display = ('name', 'host', 'type', 'date', 'location')
     list_filter = ('type', 'host', 'date')
     search_fields = ('name', 'description', 'location')
     date_hierarchy = 'date'
-    
+
     fieldsets = (
         ('Event Information', {
             'fields': ('name', 'type', 'description', 'host', 'created_by')
