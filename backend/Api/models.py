@@ -8,10 +8,13 @@ class User(AbstractUser):
         ('PARTICIPANT', 'Participant')
     ]
 
-    username = models.CharField(max_length=100, unique=True)
-    email = models.EmailField(unique=False)  
+    # username = models.CharField(max_length=100, unique=True)
+    email = models.EmailField(unique=True)
     user_type = models.CharField(max_length=20, choices=USER_TYPE_CHOICES, default='PARTICIPANT')
     club = models.ForeignKey("Clubs", on_delete=models.SET_NULL, null=True, blank=True, related_name='admins')
+
+    USERNAME_FIELD = 'email'          # login with email
+    REQUIRED_FIELDS = ['username']    # still require username when creating superuser
 
     def is_admin_user(self):
         return self.user_type == 'ADMIN'
