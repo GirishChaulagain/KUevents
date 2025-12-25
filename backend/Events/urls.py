@@ -22,7 +22,7 @@ from Api.views import TokenRefreshView, LoginView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('', include('Api.urls')),
+    path('api/', include('Api.urls')),
     path('Api/', include("Api.urls")),
 
     # login urls
